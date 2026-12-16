@@ -2,16 +2,25 @@
 <html lang="en"><head><meta charset="utf-8"><title>Omni</title>
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
 <style>html,body{margin:0;height:100%;background:#0b0b2a;overflow:hidden}
-img{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 2s linear}
-img.on{opacity:1}</style></head><body>
+img,video{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 2s linear}
+video{z-index:3;transition-duration:1.2s}.on{opacity:1}</style></head><body>
 <img id="a" class="on" src="1.jpg" alt=""><img id="b" alt="">
+<video id="v" src="skaters.mp4" muted playsinline preload="auto"></video>
 <script>
-// Town Hall screen: nine still pictures, 20 seconds each, slow fade. The next one is only shown once it has loaded.
-var N=9,HOLD=20000,i=1,top_=document.getElementById('a'),under=document.getElementById('b');
+// Town Hall screen: five stills, 20 seconds each, slow fade. Picture 1 (the skaters) comes to life for about 10 seconds.
+// If the screen cannot play video, picture 1 simply stays a still and the rotation carries on.
+var N=5,HOLD=20000,STILL=5000,i=1,top_=document.getElementById('a'),under=document.getElementById('b'),v=document.getElementById('v'),timer,state='still';
+function later(ms){clearTimeout(timer);timer=setTimeout(next,ms);}
+function arrive(){later(HOLD);if(i===1)setTimeout(live,STILL);}
+function live(){if(i!==1)return;v.currentTime=0;var p=v.play();
+ if(p&&p.catch)p.catch(function(e){state='no video: '+e.name;});}
+v.addEventListener('timeupdate',function(){if(i===1&&!v.paused&&v.currentTime>0.04&&!v.className){v.className='on';state='playing';later((v.duration-v.currentTime-2.2)*1000);}});
+v.addEventListener('error',function(){state='video error';});
 function next(){var n=i%N+1,tries=0;
- under.onload=function(){i=n;under.style.zIndex=2;top_.style.zIndex=1;under.className='on';
-  var old=top_;setTimeout(function(){old.className='';},2200);top_=under;under=old;setTimeout(next,HOLD);};
- under.onerror=function(){if(++tries<2){setTimeout(function(){under.src=n+'.jpg?r='+Date.now();},5000);}else{i=n;setTimeout(next,1000);}};
+ under.onload=function(){i=n;under.style.zIndex=2;top_.style.zIndex=1;under.className='on';v.className='';
+  setTimeout(function(){v.pause();},1500);
+  var old=top_;setTimeout(function(){old.className='';},2200);top_=under;under=old;arrive();};
+ under.onerror=function(){if(++tries<2){setTimeout(function(){under.src=n+'.jpg?r='+Date.now();},5000);}else{i=n;later(1000);}};
  under.src=n+'.jpg';}
-setTimeout(next,HOLD);
+arrive();
 </script></body></html>
