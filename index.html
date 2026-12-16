@@ -2,19 +2,14 @@
 <html lang="en"><head><meta charset="utf-8"><title>Omni</title>
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
 <style>html,body{margin:0;height:100%;background:#0b0b2a;overflow:hidden}
-img,video{position:fixed;inset:0;width:100%;height:100%;object-fit:cover}
-video{opacity:0;transition:opacity 1.6s linear}video.on{opacity:1}</style></head><body>
-<img src="1.jpg" alt=""><video id="v" src="skaters.mp4" muted playsinline preload="auto"></video>
+img,video{position:fixed;inset:0;width:100%;height:100%;object-fit:cover}</style></head><body>
+<img src="first.jpg" alt=""><video id="v" src="skaters-loop.mp4" muted playsinline autoplay loop preload="auto"></video>
 <script>
-// Town Hall screen: the skaters only. The still picture rests for 3 seconds, skates, then settles back. No video: the still stays up.
-var v=document.getElementById('v'),REST=3000,ending=false;
-function go(){ending=false;v.currentTime=0;var p=v.play();if(p&&p.catch)p.catch(function(){setTimeout(go,30000);});}
-v.addEventListener('timeupdate',function(){if(v.paused)return;
- if(!ending&&v.currentTime>0.04)v.className='on';
- if(!ending&&v.duration-v.currentTime<1.9){ending=true;v.className='';}});
-v.addEventListener('ended',function(){v.className='';setTimeout(go,REST);});
-v.addEventListener('error',function(){v.className='';});
-setTimeout(go,REST);
+// Town Hall screen: the skaters, an unbroken loop (the last frame leads into the first). If it ever stops, start it again.
+var v=document.getElementById('v'),seen=-1;
+function go(){var p=v.play();if(p&&p.catch)p.catch(function(){});}
+v.addEventListener('ended',function(){v.currentTime=0;go();});
+setInterval(function(){if(v.paused||v.currentTime===seen)go();seen=v.currentTime;},5000);go();
 // Pick up a new version by itself every 3 minutes.
 var mine=null;
 function check(){fetch('index.html?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():null;}).then(function(t){
