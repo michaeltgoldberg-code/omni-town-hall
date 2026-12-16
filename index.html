@@ -23,4 +23,9 @@ function next(){var n=i%N+1,tries=0;
  under.onerror=function(){if(++tries<2){setTimeout(function(){under.src=n+'.jpg?r='+Date.now();},5000);}else{i=n;later(1000);}};
  under.src=n+'.jpg';}
 arrive();
+// Pick up a new version by itself: every 3 minutes compare the live page with the one that is running, and reload if it changed.
+var mine=null;
+function check(){fetch('index.html?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():null;}).then(function(t){
+ if(!t||t.indexOf('</html>')<0)return; if(mine===null){mine=t;return;} if(t!==mine)location.replace('?v='+Date.now());}).catch(function(){});}
+check();setInterval(check,180000);
 </script></body></html>
